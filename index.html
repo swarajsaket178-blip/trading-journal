@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Trading Journal</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+h1 {color: #38bdf8;}
+input, select, textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+button {
+  background: #0284c7;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+.card {
+  background: #1e293b;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 10px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>My Trading Journal</h1>
+<p>Track your trades and improve your discipline.</p>
+
+<div class="card">
+<h2>Add New Trade</h2>
+<form id="tradeForm">
+<input id="symbol" placeholder="Stock / Pair Name" required>
+<select id="type">
+<option>Buy</option>
+<option>Sell</option>
+</select>
+<select id="result">
+<option>Win</option>
+<option>Loss</option>
+</select>
+<input id="amount" type="number" placeholder="Profit / Loss Amount" required>
+<input id="date" type="date" required>
+<textarea id="note" placeholder="Trade Notes"></textarea>
+<button type="submit">Save Trade</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Trading Summary</h2>
+<p>Total Trades: <span id="total">0</span></p>
+<p>Total Profit: ₹<span id="profit">0</span></p>
+<p>Total Loss: ₹<span id="loss">0</span></p>
+</div>
+
+<h2>Trade History</h2>
+<div id="history"></div>
+</div>
+
+<script>
+let trades = JSON.parse(localStorage.getItem("trades") || "[]");
+
+function render() {
+document.getElementById("total").textContent = trades.length;
+document.getElementById("profit").textContent =
+trades.filter(t=>t.result==="Win").reduce((s,t)=>s+t.amount,0);
+document.getElementById("loss").textContent =
+trades.filter(t=>t.result==="Loss").reduce((s,t)=>s+t.amount,0);
+
+document.getElementById("history").innerHTML =
+trades.map((t,i)=>`
+<div class="card">
+<b>${t.symbol}</b> - ${t.type}
+<p>${t.date} | ${t.result} | ₹${t.amount}</p>
+<p>${t.note}</p>
+<button onclick="deleteTrade(${i})">Delete</button>
+</div>`).join("") || "No trades added yet.";
+}
+
+document.getElementById("tradeForm").addEventListener("submit",function(e){
+e.preventDefault();
+trades.unshift({
+symbol:document.getElementById("symbol").value,
+type:document.getElementById("type").value,
+result:document.getElementById("result").value,
+amount:Math.abs(Number(document.getElementById("amount").value)),
+date:document.getElementById("date").value,
+note:document.getElementById("note").value
+});
+localStorage.setItem("trades",JSON.stringify(trades));
+this.reset();
+render();
+});
+
+function deleteTrade(i) {
+trades.splice(i,1);
+localStorage.setItem("trades",JSON.stringify(trades));
+render();
+}
+render();
+</script>
+</body>
+</html>
